@@ -241,6 +241,11 @@ func (a *App) FlashAsync(level, format string, args ...any) {
 // Async runs a long operation off the UI goroutine, flashing progress and
 // result, then refreshes the current view.
 func (a *App) Async(what string, fn func(ctx context.Context) error) {
+	a.AsyncDone(what, what+": done", fn)
+}
+
+// AsyncDone is Async with a custom success message.
+func (a *App) AsyncDone(what, done string, fn func(ctx context.Context) error) {
 	a.Flash("info", "%s…", what)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
@@ -251,7 +256,7 @@ func (a *App) Async(what string, fn func(ctx context.Context) error) {
 				a.Flash("err", "%s failed: %s", what, azure.ErrorMessage(err))
 				return
 			}
-			a.Flash("info", "%s: done", what)
+			a.Flash("info", "%s", done)
 			if r, ok := a.top().(Refresher); ok {
 				r.Refresh()
 			}
@@ -331,22 +336,40 @@ func (a *App) closeDialog(name string) {
 // Confirm asks a yes/no question.
 func (a *App) Confirm(title, msg string, ok func()) {
 	m := tview.NewModal().
-		SetText(msg).
+		SetText(msg + "\n\n[gray]y confirm · n/esc cancel · h/l move · enter press").
 		AddButtons([]string{"Cancel", "OK"}).
 		SetBackgroundColor(tcell.ColorDefault).
 		SetTextColor(tcell.ColorWhite).
-		SetButtonBackgroundColor(tcell.ColorDodgerBlue).
-		SetButtonTextColor(tcell.ColorBlack)
+		SetButtonStyle(buttonStyle).
+		SetButtonActivatedStyle(buttonFocusStyle)
 	m.SetBorderColor(colorError).SetTitle(" <" + title + "> ").SetTitleColor(colorError)
-	m.SetDoneFunc(func(_ int, label string) {
+	finish := func(confirmed bool) {
 		a.pages.RemovePage("confirm")
 		if a.dialogs > 0 {
 			a.dialogs--
 		}
 		a.tv.SetFocus(a.top())
-		if label == "OK" {
+		if confirmed {
 			ok()
+		} else {
+			a.Flash("warn", "%s cancelled", title)
 		}
+	}
+	m.SetDoneFunc(func(_ int, label string) { finish(label == "OK") })
+	m.SetInputCapture(func(ev *tcell.EventKey) *tcell.EventKey {
+		switch ev.Rune() {
+		case 'y', 'Y':
+			finish(true)
+			return nil
+		case 'n', 'N', 'q':
+			finish(false)
+			return nil
+		case 'h':
+			return tcell.NewEventKey(tcell.KeyLeft, 0, tcell.ModNone)
+		case 'l':
+			return tcell.NewEventKey(tcell.KeyRight, 0, tcell.ModNone)
+		}
+		return ev
 	})
 	a.dialogs++
 	a.pages.AddPage("confirm", m, true, true)

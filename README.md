@@ -106,7 +106,8 @@ filter · `?` help · `ctrl-r` refresh · `ctrl-c`/`:q` quit
 | Logs | `s` autoscroll · `w` wrap · `p` source prefix · `c` clear · `0`–`3` tail none/50/100/300 · `/` filter · `ctrl-s` save |
 | Describe/YAML | `/` search · `n`/`N` next/prev match · `w` wrap · `c` copy · `ctrl-s` save |
 
-Every destructive action asks for confirmation first. Start with `-readonly` to turn off
+Every destructive action asks for confirmation first (`y` confirm, `n`/`esc` cancel,
+`h`/`l` + `enter` to pick a button). Start with `-readonly` to turn off
 all mutating actions.
 
 **Edit** (`e`) opens the editable parts of the resource (template, ingress, revision

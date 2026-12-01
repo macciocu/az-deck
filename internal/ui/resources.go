@@ -209,7 +209,7 @@ func (a *App) appsView() Component {
 			act(tcell.KeyRune, 'r', "Restart", true, func(r Row) {
 				ap := r.Data.(azure.App)
 				a.Confirm("Restart", fmt.Sprintf("Restart all active revisions of %s?", ap.Name), func() {
-					a.Async("Restarting "+ap.Name, func(ctx context.Context) error { return a.az.RestartApp(ctx, ap.RG, ap.Name) })
+					a.AsyncDone("Restarting "+ap.Name, restartedMsg(ap.Name, ap.Name), func(ctx context.Context) error { return a.az.RestartApp(ctx, ap.RG, ap.Name) })
 				})
 			}),
 			act(tcell.KeyCtrlT, 0, "Start/Stop", true, func(r Row) {
@@ -392,7 +392,7 @@ func (a *App) revisionsView(rg, app string) Component {
 			act(tcell.KeyRune, 'r', "Restart", true, func(r Row) {
 				rv := r.Data.(azure.Revision)
 				a.Confirm("Restart", "Restart revision "+rv.Name+"?", func() {
-					a.Async("Restarting "+rv.Name, func(ctx context.Context) error { return a.az.RestartRevision(ctx, rv.RG, rv.App, rv.Name) })
+					a.AsyncDone("Restarting "+rv.Name, restartedMsg(rv.Name, rv.App), func(ctx context.Context) error { return a.az.RestartRevision(ctx, rv.RG, rv.App, rv.Name) })
 				})
 			}),
 			act(tcell.KeyRune, 'a', "Activate/Deactivate", true, func(r Row) {
@@ -466,7 +466,7 @@ func (a *App) replicasView(rg, app, rev string) Component {
 			act(tcell.KeyCtrlK, 0, "Restart Revision", true, func(r Row) {
 				rp := r.Data.(azure.Replica)
 				a.Confirm("Restart", "Replicas cannot be killed individually.\nRestart revision "+rp.Revision+"?", func() {
-					a.Async("Restarting "+rp.Revision, func(ctx context.Context) error {
+					a.AsyncDone("Restarting "+rp.Revision, restartedMsg(rp.Revision, rp.App), func(ctx context.Context) error {
 						return a.az.RestartRevision(ctx, rp.RG, rp.App, rp.Revision)
 					})
 				})
@@ -619,4 +619,10 @@ func okStatus(state, healthy string) string {
 		return ""
 	}
 	return state
+}
+
+// restartedMsg explains what a successful restart looks like: the app row does
+// not change, but its replicas are replaced.
+func restartedMsg(what, app string) string {
+	return fmt.Sprintf("Restart of %s accepted: replicas are being replaced (see :rep %s)", what, app)
 }

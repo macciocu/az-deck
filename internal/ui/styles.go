@@ -35,6 +35,12 @@ var (
 	colorYAMLCmt   = "gray"
 )
 
+// Dialog buttons: the focused one must stand out clearly.
+var (
+	buttonStyle      = tcell.StyleDefault.Background(tcell.ColorDarkSlateGray).Foreground(tcell.ColorWhite)
+	buttonFocusStyle = tcell.StyleDefault.Background(colorCursorBg).Foreground(colorCursorFg).Bold(true)
+)
+
 func initStyles() {
 	tview.Styles.PrimitiveBackgroundColor = colorBg
 	tview.Styles.ContrastBackgroundColor = tcell.ColorDarkSlateGray

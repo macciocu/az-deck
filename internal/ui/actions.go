@@ -310,8 +310,8 @@ func (a *App) scaleDialog(ap azure.App) {
 	form.AddButton("Cancel", func() { a.closeDialog("scale") })
 	form.SetCancelFunc(func() { a.closeDialog("scale") })
 	form.SetFieldBackgroundColor(tcell.ColorDarkSlateGray).
-		SetButtonBackgroundColor(tcell.ColorDodgerBlue).
-		SetButtonTextColor(tcell.ColorBlack).
+		SetButtonStyle(buttonStyle).
+		SetButtonActivatedStyle(buttonFocusStyle).
 		SetLabelColor(tcell.ColorAqua)
 	form.SetBorder(true).SetTitle(" <Scale " + ap.Name + "> ").SetTitleColor(tcell.ColorAqua)
 	a.showDialog("scale", form, 50, 9)
